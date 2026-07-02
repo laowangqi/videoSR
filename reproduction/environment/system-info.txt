@@ -1,0 +1,32 @@
+VideoFusion 复现系统信息
+记录时间：2026-06-21 13:40-14:00 +08:00
+
+操作系统：Ubuntu 22.04.5 LTS
+内核：Linux 5.15.0-179-generic x86_64
+CPU：Intel(R) Xeon(R) Gold 6314U CPU @ 2.30GHz
+CPU 拓扑：1 socket，32 cores，64 logical CPUs
+内存：125 GiB，总可用约 114 GiB
+工作区文件系统：ext4，1.8 TiB 总量，复核时约 458 GiB 可用
+
+GPU 0：NVIDIA GeForce RTX 4090，24564 MiB
+GPU 1：NVIDIA GeForce RTX 4090，24564 MiB
+NVIDIA Driver：595.71.05
+nvidia-smi 报告的 CUDA 兼容上限：13.2
+独立 nvcc：未安装
+
+Conda 环境：/home/csusai2/miniconda3/envs/videofusion
+Python：3.9.25
+PyTorch：2.5.1
+torchvision：0.20.1
+PyTorch CUDA build：11.8
+torch.cuda.is_available()：True
+torch.cuda.device_count()：2
+NumPy：1.26.4
+OpenCV：4.10.0
+MKL：2023.1.0
+intel-openmp：2023.0.0
+
+本地 BasicSR：/home/csusai2/桌面/M3S/VideoFusion-main/basicsr/__init__.py
+
+设备访问说明：受限沙箱默认不透传 /dev/nvidia*，沙箱内 CUDA 检测为 False；
+在获准访问宿主机设备的上下文中，PyTorch 成功识别两张 RTX 4090。

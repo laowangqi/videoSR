@@ -1,0 +1,76 @@
+name: VideoFusion_paper_faithful
+model_type: VideoFusionModel
+scale: 1
+num_gpu: 2
+manual_seed: 3047
+datasets:
+  train:
+    name: M3SVD_train_no_test_overlap
+    type: VideoFusionDataset
+    dataroot_gt_vi: /home/csusai2/桌面/M3S/reproduction/data/M3SVD/train_no_test_overlap/visible_Enhance
+    dataroot_lq_vi: /home/csusai2/桌面/M3S/reproduction/data/M3SVD/train_no_test_overlap/visible_Blur
+    dataroot_gt_ir: /home/csusai2/桌面/M3S/reproduction/data/M3SVD/train_no_test_overlap/infrared_Enhance
+    dataroot_lq_ir: /home/csusai2/桌面/M3S/reproduction/data/M3SVD/train_no_test_overlap/infrared_noise
+    test_mode: false
+    io_backend: {type: disk}
+    num_frame: 7
+    gt_size: 128
+    interval_list: [1]
+    random_reverse: false
+    use_flip: true
+    use_rot: true
+    use_shuffle: true
+    num_worker_per_gpu: 4
+    batch_size_per_gpu: 3
+    dataset_enlarge_ratio: 1
+    prefetch_mode: ~
+  val:
+    name: M3SVD_test
+    type: VideoFusionTestDataset
+    dataroot_gt_vi: /home/csusai2/桌面/M3S/reproduction/data/M3SVD/test/visible_Enhance
+    dataroot_lq_vi: /home/csusai2/桌面/M3S/reproduction/data/M3SVD/test/visible_Blur
+    dataroot_gt_ir: /home/csusai2/桌面/M3S/reproduction/data/M3SVD/test/infrared_Enhance
+    dataroot_lq_ir: /home/csusai2/桌面/M3S/reproduction/data/M3SVD/test/infrared_noise
+    cache_data: false
+    io_backend: {type: disk}
+    num_frame: 25
+    num_overlap: 0
+network_g:
+  type: VideoFusion_Trans
+  in_channels: 3
+  out_channels: 3
+  num_features: 32
+  num_blocks: [2, 2, 4]
+  num_decoder_blocks: 2
+  num_heads: [2, 4, 8]
+  ffn_expansion_factor: 1
+  bias: false
+  LayerNorm_type: WithBias
+  embed_dim: 32
+  groups: [4, 8, 16]
+path:
+  pretrain_network_g: ~
+  strict_load_g: true
+  resume_state: ~
+  repro_output_root: /home/csusai2/桌面/M3S/reproduction/results/training/paper_faithful
+train:
+  optim_g: {type: AdamW, lr: !!float 1e-4, weight_decay: !!float 1e-5, betas: [0.9, 0.999]}
+  scheduler: {type: CosineAnnealingRestartLR, periods: [434240], restart_weights: [1], eta_min: !!float 1e-5}
+  total_epoch: 20
+  warmup_iter: 5000
+  fusion_opt: {type: Fusion_loss}
+  fidelity_opt: {type: Fidelity_loss}
+  consistency_opt: {type: TemporalConsistency_loss, weight: 100}
+  paper_loss_targets: {lambda_grad: 1, lambda_sf: 10, lambda_int: 15, lambda_color: 100, lambda_var: 100}
+val:
+  val_freq: 5000
+  flip_seq: false
+  save_img: true
+  metrics: ~
+logger:
+  print_freq: 100
+  save_checkpoint_freq: 5000
+  use_tb_logger: true
+  wandb: {project: ~, resume_id: ~}
+dist_params: {backend: nccl, port: 29501}
+find_unused_parameters: true

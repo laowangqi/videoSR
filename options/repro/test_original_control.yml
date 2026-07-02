@@ -1,0 +1,36 @@
+name: VideoFusion_original_control_test
+experiment:
+  input_mode: original
+  scale: 4
+  seed: 3047
+  m3svd_root: /home/csusai2/桌面/M3S/reproduction/data/M3SVD
+  irvsr_root: /home/csusai2/桌面/M3S/reproduction/data/M3SVD_IRVSR/x4/BI
+  hr_ir_modality: infrared_Enhance
+  hr_vi_modality: visible_Enhance
+  manifests:
+    train: /home/csusai2/桌面/M3S/reproduction/data/M3SVD_IRVSR/manifests/train.txt
+    val: /home/csusai2/桌面/M3S/reproduction/data/M3SVD_IRVSR/manifests/val.txt
+    test: /home/csusai2/桌面/M3S/reproduction/data/M3SVD_IRVSR/manifests/test.txt
+  m3svd_split_map: {train: train, val: train, test: test}
+  output_dir: /home/csusai2/桌面/M3S/reproduction/results/training/original_control
+inference:
+  output_dir: /home/csusai2/桌面/M3S/reproduction/results/original_control
+  window: 7
+network_g:
+  type: VideoFusion_Trans
+  in_channels: 3
+  out_channels: 3
+  num_features: 32
+  num_blocks: [2, 2, 4]
+  num_decoder_blocks: 2
+  num_heads: [2, 4, 8]
+  ffn_expansion_factor: 1
+  bias: false
+  LayerNorm_type: WithBias
+  embed_dim: 32
+  groups: [4, 8, 16]
+train:
+  num_frame: 7
+  crop_size: 120
+  losses:
+    temporal_consistency_weight: 100

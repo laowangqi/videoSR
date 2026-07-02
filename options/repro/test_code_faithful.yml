@@ -1,0 +1,37 @@
+name: VideoFusion_code_faithful_test
+model_type: VideoFusionModel
+scale: 1
+num_gpu: 1
+manual_seed: 3047
+datasets:
+  test_1:
+    name: M3SVD_source_val
+    type: VideoFusionTestDataset
+    dataroot_gt_vi: /home/csusai2/桌面/M3S/VideoFusion-main/dataset/M3SVD/val/visible_Enhance
+    dataroot_lq_vi: /home/csusai2/桌面/M3S/VideoFusion-main/dataset/M3SVD/val/visible_Blur
+    dataroot_gt_ir: /home/csusai2/桌面/M3S/VideoFusion-main/dataset/M3SVD/val/infrared_Enhance
+    dataroot_lq_ir: /home/csusai2/桌面/M3S/VideoFusion-main/dataset/M3SVD/val/infrared_noise
+    cache_data: false
+    io_backend: {type: disk}
+    num_frame: 7
+    num_overlap: 0
+network_g:
+  type: VideoFusion_Trans
+  in_channels: 3
+  out_channels: 3
+  num_features: 32
+  num_blocks: [2, 2, 4]
+  num_decoder_blocks: 2
+  num_heads: [2, 4, 8]
+  ffn_expansion_factor: 1
+  bias: false
+  LayerNorm_type: WithBias
+  embed_dim: 32
+  groups: [4, 8, 16]
+path:
+  pretrain_network_g: /home/csusai2/桌面/M3S/VideoFusion-main/experiments/VideoFusion/net_g_latest.pth
+  visualization: /home/csusai2/桌面/M3S/reproduction/results/inference
+  save_folder: /home/csusai2/桌面/M3S/reproduction/results/inference
+  only_fusion: false
+  strict_load_g: true
+val: {save_img: true, flip_seq: false, suffix: ~, metrics: ~}

@@ -1,0 +1,26 @@
+# VideoFusion 当前实际执行路径的审计后依赖。
+# Python、PyTorch、torchvision 和 CUDA runtime 由 Conda 安装，不在此文件重复声明：
+# python=3.9, pytorch=2.5.1, torchvision=0.20.1, pytorch-cuda=11.8
+# 兼容性固定：mkl=2023.1.0, intel-openmp=2023.0.0,
+# numpy=1.26.4, numpy-base=1.26.4。MKL 2025 会导致 iJIT_NotifyEvent 导入错误。
+
+einops==0.6.1
+lmdb==1.5.1
+natsort==8.4.0
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+PyYAML==6.0.2
+requests==2.32.3
+scikit-image==0.24.0
+scipy==1.13.1
+tensorboard==2.18.0
+thop==0.1.1.post2209072238
+tqdm==4.67.1
+
+# 明确不安装的原始 requirements 项：
+# - git+ssh ... #egg=basicsr：使用项目内本地 basicsr，避免外部包遮蔽。
+# - cupy-cuda113：当前路径未导入 CuPy，且绑定特定 CUDA 11.3。
+# - mmcv、mmcls、mmengine：当前注册和执行路径未导入。
+# - timm==0.3.2：当前路径未导入，且与新 torchvision 组合脆弱。
+# - triton==3.0.0：不单独覆盖 PyTorch 自身依赖关系。
+# - wandb：原始配置 project 为 null，复现实验使用本地日志和 TensorBoard。

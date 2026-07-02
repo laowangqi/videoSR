@@ -1,0 +1,55 @@
+name: VideoFusion_lr_ir_x4_control
+experiment:
+  input_mode: lr_ir_x4
+  scale: 4
+  seed: 3047
+  m3svd_root: /home/csusai2/桌面/M3S/reproduction/data/M3SVD
+  irvsr_root: /home/csusai2/桌面/M3S/reproduction/data/M3SVD_IRVSR/x4/BI
+  hr_ir_modality: infrared_Enhance
+  hr_vi_modality: visible_Enhance
+  manifests:
+    train: /home/csusai2/桌面/M3S/reproduction/data/M3SVD_IRVSR/manifests/train.txt
+    val: /home/csusai2/桌面/M3S/reproduction/data/M3SVD_IRVSR/manifests/val.txt
+    test: /home/csusai2/桌面/M3S/reproduction/data/M3SVD_IRVSR/manifests/test.txt
+  m3svd_split_map: {train: train, val: train, test: test}
+  output_dir: /home/csusai2/桌面/M3S/reproduction/results/training/lr_ir_x4_control
+network_g:
+  type: VideoFusion_Trans
+  in_channels: 3
+  out_channels: 3
+  num_features: 32
+  num_blocks: [2, 2, 4]
+  num_decoder_blocks: 2
+  num_heads: [2, 4, 8]
+  ffn_expansion_factor: 1
+  bias: false
+  LayerNorm_type: WithBias
+  embed_dim: 32
+  groups: [4, 8, 16]
+train:
+  total_epoch: 20
+  batch_size: 3
+  num_frame: 7
+  crop_size: 120
+  use_flip: true
+  use_rot: true
+  shuffle: true
+  num_workers: 4
+  grad_clip: 0.01
+  print_freq: 100
+  save_checkpoint_freq: 773200
+  optimizer:
+    type: AdamW
+    lr: 1.0e-4
+    weight_decay: 1.0e-5
+    betas: [0.9, 0.999]
+  scheduler:
+    type: CosineAnnealingRestartLR
+    periods: [773200]
+    restart_weights: [1]
+    eta_min: 1.0e-5
+  losses:
+    fusion: Fusion_loss
+    fidelity: Fidelity_loss
+    temporal: TemporalConsistency_loss
+    temporal_consistency_weight: 100

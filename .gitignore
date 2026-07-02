@@ -1,0 +1,62 @@
+# Local tooling / assistant state
+.agents/
+.codex/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Data and generated experiment outputs
+M3SVD/**/*
+!M3SVD/**/
+!M3SVD/**/.gitkeep
+M3SVD-Video/**/*
+!M3SVD-Video/**/
+!M3SVD-Video/**/.gitkeep
+reproduction/data/**/*
+!reproduction/data/**/
+!reproduction/data/**/.gitkeep
+reproduction/results/
+reproduction/logs/
+reproduction/artifacts/
+reproduction/metrics/
+VideoFusion-main/experiments/
+
+# Large binaries and archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.PDF
+*.pdf
+
+# Media / remote sensing products commonly generated during runs
+*.tif
+*.tiff
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.avi
+*.mov
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

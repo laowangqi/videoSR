@@ -1,0 +1,73 @@
+name: VideoFusion_smoke
+model_type: VideoFusionModel
+scale: 1
+num_gpu: 1
+manual_seed: 3047
+repro_max_iters: 2
+infrared_compatibility_mode: replicated_rgb_on_disk
+datasets:
+  train:
+    name: M3SVD_smoke_symlink
+    type: VideoFusionDataset
+    dataroot_gt_vi: /home/csusai2/桌面/M3S/reproduction/data/smoke/visible_Enhance
+    dataroot_lq_vi: /home/csusai2/桌面/M3S/reproduction/data/smoke/visible_Blur
+    dataroot_gt_ir: /home/csusai2/桌面/M3S/reproduction/data/smoke/infrared_Enhance
+    dataroot_lq_ir: /home/csusai2/桌面/M3S/reproduction/data/smoke/infrared_noise
+    test_mode: false
+    io_backend: {type: disk}
+    num_frame: 3
+    gt_size: 32
+    interval_list: [1]
+    random_reverse: false
+    use_flip: false
+    use_rot: false
+    use_shuffle: false
+    num_worker_per_gpu: 0
+    batch_size_per_gpu: 1
+    dataset_enlarge_ratio: 1
+    prefetch_mode: ~
+  val:
+    name: M3SVD_smoke_symlink
+    type: VideoFusionTestDataset
+    dataroot_gt_vi: /home/csusai2/桌面/M3S/reproduction/data/smoke/visible_Enhance
+    dataroot_lq_vi: /home/csusai2/桌面/M3S/reproduction/data/smoke/visible_Blur
+    dataroot_gt_ir: /home/csusai2/桌面/M3S/reproduction/data/smoke/infrared_Enhance
+    dataroot_lq_ir: /home/csusai2/桌面/M3S/reproduction/data/smoke/infrared_noise
+    cache_data: false
+    io_backend: {type: disk}
+    num_frame: 3
+    num_overlap: 0
+network_g:
+  type: VideoFusion_Trans
+  in_channels: 3
+  out_channels: 3
+  num_features: 32
+  num_blocks: [2, 2, 4]
+  num_decoder_blocks: 2
+  num_heads: [2, 4, 8]
+  ffn_expansion_factor: 1
+  bias: false
+  LayerNorm_type: WithBias
+  embed_dim: 32
+  groups: [4, 8, 16]
+path:
+  pretrain_network_g: ~
+  strict_load_g: true
+  resume_state: ~
+  repro_output_root: /home/csusai2/桌面/M3S/reproduction/results/training/smoke
+train:
+  optim_g: {type: AdamW, lr: !!float 1e-4, weight_decay: !!float 1e-5, betas: [0.9, 0.999]}
+  scheduler: {type: CosineAnnealingRestartLR, periods: [2], restart_weights: [1], eta_min: !!float 1e-6}
+  total_epoch: 1
+  warmup_iter: -1
+  fusion_opt: {type: Fusion_loss}
+  fidelity_opt: {type: Fidelity_loss}
+  consistency_opt: {type: TemporalConsistency_loss}
+val: {val_freq: 2, flip_seq: false, save_img: true, metrics: ~}
+logger:
+  print_freq: 1
+  save_checkpoint_freq: 1
+  use_tb_logger: false
+  wandb: {project: ~, resume_id: ~}
+dist_params: {backend: nccl, port: 29502}
+find_unused_parameters: true

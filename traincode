@@ -1,0 +1,22 @@
+项目根目录执行：
+
+  cd /home/csusai2/桌面/M3S
+
+  conda run -n videofusion python -u tools/repro/train_lr_ir_x4_control.py \
+    --config options/repro/train_lr_ir_x4_control.yml \
+    --device cuda \
+    --num_workers 4
+
+  训练结果会保存到：
+
+  reproduction/results/training/lr_ir_x4_control/
+
+  中断后恢复训练用：
+
+  cd /home/csusai2/桌面/M3S
+
+  conda run -n videofusion python -u tools/repro/train_lr_ir_x4_control.py \
+    --config options/repro/train_lr_ir_x4_control.yml \
+    --resume reproduction/results/training/lr_ir_x4_control/checkpoints/last.pth \
+    --device cuda \
+    --num_workers 4
